@@ -179,6 +179,11 @@ and works through p10k instead:
   mechanism as `p10k display <n>=hide`. `PROMPT` stays p10k's live template, and
   zle only ever draws the one-line input prompt. A line the user already hid
   is left alone.
+- **Empty line.** With a transient prompt, `POWERLEVEL9K_PROMPT_ADD_NEWLINE`
+  draws its empty line from `PROMPT`'s prefix, outside `_p9k__1`. It is printed
+  with the upper lines and hidden with them by setting `_p9k__empty_line_i=3`,
+  the same mechanism as `p10k display empty_line=hide`, unless the user already
+  set it.
 - **Check again at `zle-line-init`.** p10k finishes some segments on its first
   expansion under zle, so the lines printed at precmd can be stale. At
   `zle-line-init` they are re-expanded and repainted in place if they changed.

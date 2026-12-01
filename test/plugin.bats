@@ -743,6 +743,34 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
+@test "p10k empty line hides with the upper lines" {
+  run zsh -fc '
+    source "$PLUGIN_PATH"
+    source "${PLUGIN_PATH:h}/zshrinkwrap.p10k.zsh"
+    # With a transient prompt, p10k draws its empty line from the prefix.
+    setopt prompt_subst
+    _p9k_line_segments_left=( a b )
+    nl=$'"'"'\n'"'"'
+    _p9k_t=( "" "" "" $nl )
+    PROMPT='"'"'${_p9k_t[${_p9k__empty_line_i:-4}]}${_p9k__1-top${nl}}${_p9k__2-> }'"'"'
+
+    _zshrinkwrap_p10k_upper_text
+    [[ $REPLY == $'"'"'\ntop'"'"' ]] || { print -r -- "upper=${(q+)REPLY}"; exit 1 }
+    _zshrinkwrap_p10k_hide
+    [[ ${(%%)PROMPT} == "> " ]] || { print -r -- "hidden=${(q+)${(%%)PROMPT}}"; exit 2 }
+    _zshrinkwrap_p10k_show
+    [[ ${(%%)PROMPT} == $'"'"'\ntop\n> '"'"' ]] || exit 3
+
+    # An empty line the user hid stays hidden.
+    _p9k__empty_line_i=3
+    _zshrinkwrap_p10k_hide
+    _zshrinkwrap_p10k_show
+    [[ $_p9k__empty_line_i == 3 ]] || exit 4
+  '
+
+  [ "$status" -eq 0 ]
+}
+
 @test "p10k newline and cursor up pair does not count as a line" {
   run zsh -fc '
     source "$PLUGIN_PATH"

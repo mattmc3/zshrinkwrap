@@ -4,6 +4,7 @@
 typeset -gi _zshrinkwrap_p10k_hidden=0
 typeset -gi _zshrinkwrap_p10k_pending=0
 typeset -g _zshrinkwrap_p10k_printed
+typeset -gi _zshrinkwrap_p10k_empty_hidden=0
 
 # powerlevel10k builds PROMPT as ${_p9k__1-<line 1>}${_p9k__2-<line 2>}, keeps
 # its precmd hook last, and redraws through `zle .reset-prompt` for async
@@ -45,6 +46,10 @@ _zshrinkwrap_p10k_show() {
   for (( i = 1; i <= REPLY; i++ )); do
     unset _p9k__$i
   done
+  if (( _zshrinkwrap_p10k_empty_hidden )); then
+    unset _p9k__empty_line_i
+    _zshrinkwrap_p10k_empty_hidden=0
+  fi
   _zshrinkwrap_p10k_hidden=0
 }
 
@@ -73,6 +78,12 @@ _zshrinkwrap_p10k_hide() {
   for (( i = 1; i <= REPLY; i++ )); do
     typeset -g _p9k__$i=
   done
+  # With a transient prompt, p10k draws its empty line from PROMPT's prefix
+  # unless _p9k__empty_line_i is set; 3 is the empty entry `p10k display` uses.
+  if (( ! $+_p9k__empty_line_i )); then
+    typeset -g _p9k__empty_line_i=3
+    _zshrinkwrap_p10k_empty_hidden=1
+  fi
   _zshrinkwrap_p10k_hidden=1
 }
 
