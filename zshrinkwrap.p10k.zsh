@@ -143,7 +143,7 @@ _zshrinkwrap_p10k_repaint() {
   _zshrinkwrap_p10k_hide
   [[ $new == $old || -z $new ]] && return 0
   # Count lines through an array: a nested ${#${(@f)new}} of a single line is
-  # a scalar, so it measures characters and the common one-line case never matched.
+  # a scalar, so it measures characters.
   lines=( "${(@f)new}" )
   (( $#lines == $#widths )) || return 0
   for line in "${lines[@]}"; do
